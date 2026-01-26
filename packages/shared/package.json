@@ -1,0 +1,25 @@
+{
+  "name": "@mandi-platform/shared",
+  "version": "1.0.0",
+  "description": "Shared data models, interfaces, and utilities for Multilingual Mandi AI Platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "test:property": "jest --testNamePattern=\"Property\"",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.0.0",
+    "@types/node": "^20.0.0",
+    "fast-check": "^3.13.0",
+    "jest": "^29.0.0",
+    "ts-jest": "^29.0.0",
+    "typescript": "^5.0.0"
+  }
+}

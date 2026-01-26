@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "name": "Agent Response Summary",
+  "description": "Automatically summarizes what the agent accomplished and suggests logical next steps when an agent execution completes",
+  "version": "1",
+  "when": {
+    "type": "agentStop"
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Provide a brief summary of what was just accomplished, explain the reasoning behind the actions taken, and suggest 2-3 logical next steps the user might want to consider."
+  }
+}

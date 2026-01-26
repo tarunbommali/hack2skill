@@ -1,0 +1,22 @@
+{
+  "enabled": true,
+  "name": "UI Design System Review",
+  "description": "Automatically checks UI components against design system rules and suggests improvements when component files are modified",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "*.tsx",
+      "*.jsx",
+      "*.vue",
+      "*.svelte",
+      "components/**/*",
+      "ui/**/*",
+      "src/components/**/*"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Review the modified UI component against design system rules. Check for: 1) Consistent spacing and typography, 2) Proper color usage from design tokens, 3) Accessibility compliance, 4) Component composition patterns, 5) Responsive design considerations. Suggest specific improvements where needed."
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "name": "multilingual-mandi-ai-platform",
+  "version": "1.0.0",
+  "description": "A web and voice-enabled digital bazaar assistant for real-time mandi price discovery in local Indian languages",
+  "private": true,
+  "scripts": {
+    "build": "npm run build --prefix packages/shared && npm run build --prefix services/api-gateway && npm run build --prefix services/price-intelligence && npm run build --prefix services/user-management && npm run build --prefix services/language-processing",
+    "dev": "npm run dev --prefix services/api-gateway",
+    "start": "node start-all-services.js",
+    "verify": "node verify-dependencies.js",
+    "setup": "npm run verify && npm run build",
+    "test": "npm test --prefix packages/shared && npm test --prefix services/api-gateway && npm test --prefix services/price-intelligence && npm test --prefix services/user-management && npm test --prefix services/language-processing",
+    "test:property": "npm run test:property --prefix packages/shared && npm run test:property --prefix services/api-gateway && npm run test:property --prefix services/price-intelligence && npm run test --prefix services/user-management && npm run test:property --prefix services/language-processing",
+    "lint": "echo 'Linting not configured yet'",
+    "clean": "npm run clean --prefix packages/shared && npm run clean --prefix services/api-gateway && npm run clean --prefix services/price-intelligence && npm run clean --prefix services/user-management && npm run clean --prefix services/language-processing"
+  },
+  "devDependencies": {
+    "@types/jest": "^29.0.0",
+    "@types/node": "^20.0.0",
+    "@typescript-eslint/eslint-plugin": "^6.0.0",
+    "@typescript-eslint/parser": "^6.0.0",
+    "eslint": "^8.0.0",
+    "fast-check": "^3.13.0",
+    "jest": "^29.0.0",
+    "ts-jest": "^29.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "axios": "^1.13.3",
+    "dotenv": "^16.3.0",
+    "mongodb": "^6.0.0",
+    "redis": "^4.6.0"
+  }
+}

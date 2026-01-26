@@ -1,0 +1,28 @@
+{
+  "enabled": true,
+  "name": "Code Analysis on Save",
+  "description": "Automatically analyzes saved code files for bugs, performance issues, and security vulnerabilities, then suggests improvements",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "*.js",
+      "*.ts",
+      "*.jsx",
+      "*.tsx",
+      "*.py",
+      "*.java",
+      "*.cpp",
+      "*.c",
+      "*.cs",
+      "*.php",
+      "*.rb",
+      "*.go",
+      "*.rs"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Analyze the recently saved file for bugs, performance issues, and security risks. Provide specific suggestions for improvements, focusing on code quality, potential vulnerabilities, and optimization opportunities."
+  }
+}

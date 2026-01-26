@@ -1,0 +1,38 @@
+{
+  "name": "@mandi-platform/negotiation-coach",
+  "version": "1.0.0",
+  "description": "Negotiation Coach Service for Multilingual Mandi AI Platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "test": "jest",
+    "test:property": "jest --testNamePattern=\"Property\"",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@mandi-platform/shared": "file:../../packages/shared",
+    "express": "^4.18.0",
+    "helmet": "^7.1.0",
+    "cors": "^2.8.5",
+    "compression": "^1.7.4",
+    "express-rate-limit": "^7.1.0",
+    "node-cache": "^5.1.2",
+    "uuid": "^9.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0",
+    "@types/express": "^4.17.0",
+    "@types/cors": "^2.8.0",
+    "@types/compression": "^1.7.0",
+    "@types/uuid": "^9.0.0",
+    "jest": "^29.0.0",
+    "@types/jest": "^29.0.0",
+    "ts-jest": "^29.0.0",
+    "fast-check": "^3.13.0",
+    "tsx": "^4.0.0"
+  }
+}
