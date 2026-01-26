@@ -4,8 +4,9 @@
   "description": "A web and voice-enabled digital bazaar assistant for real-time mandi price discovery in local Indian languages",
   "private": true,
   "scripts": {
-    "build": "npm run build --prefix packages/shared && npm run build --prefix services/api-gateway && npm run build --prefix services/price-intelligence && npm run build --prefix services/user-management && npm run build --prefix services/language-processing",
-    "dev": "npm run dev --prefix services/api-gateway",
+    "build": "npm run build --prefix packages/shared && npm run build --prefix services/api-gateway && npm run build --prefix services/price-intelligence && npm run build --prefix services/user-management && npm run build --prefix services/language-processing && npm run build --prefix apps/web",
+    "dev": "npm run dev --prefix apps/web",
+    "dev:backend": "npm run dev --prefix services/api-gateway",
     "start": "node start-all-services.js",
     "verify": "node verify-dependencies.js",
     "setup": "npm run verify && npm run build",

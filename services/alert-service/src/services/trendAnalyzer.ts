@@ -57,11 +57,11 @@ export class TrendAnalyzer {
 
     const [commodity, location] = key.split('|');
     const sortedHistory = history.sort((a, b) => 
-      new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
+      a.date.getTime() - b.date.getTime()
     );
 
-    const currentPrice = sortedHistory[sortedHistory.length - 1].price;
-    const previousPrice = sortedHistory[sortedHistory.length - 2].price;
+    const currentPrice = sortedHistory[sortedHistory.length - 1].pricePerUnit;
+    const previousPrice = sortedHistory[sortedHistory.length - 2].pricePerUnit;
     
     // Calculate trend direction and strength
     const trendAnalysis = this.calculateTrendDirection(sortedHistory);
@@ -85,7 +85,7 @@ export class TrendAnalyzer {
    * Add price data for trend analysis
    */
   addPriceData(priceData: PriceData): void {
-    const key = `${priceData.commodity}|${priceData.location.nearestMandi}`;
+    const key = `${priceData.commodity}|${priceData.market}`;
     
     if (!this.priceHistory.has(key)) {
       this.priceHistory.set(key, []);
@@ -97,7 +97,7 @@ export class TrendAnalyzer {
     // Keep only last 30 days of data
     const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     this.priceHistory.set(key, history.filter(data => 
-      new Date(data.timestamp) > thirtyDaysAgo
+      data.date > thirtyDaysAgo
     ));
   }
 
@@ -109,7 +109,7 @@ export class TrendAnalyzer {
       return { direction: 'stable', duration: 0 };
     }
 
-    const prices = history.map(h => h.price);
+    const prices = history.map(h => h.pricePerUnit);
     const changes = [];
     
     for (let i = 1; i < prices.length; i++) {
@@ -154,7 +154,7 @@ export class TrendAnalyzer {
   private calculateTrendSignificance(history: PriceData[]): number {
     if (history.length < 2) return 0;
 
-    const prices = history.map(h => h.price);
+    const prices = history.map(h => h.pricePerUnit);
     const firstPrice = prices[0];
     const lastPrice = prices[prices.length - 1];
     
@@ -172,7 +172,7 @@ export class TrendAnalyzer {
   private calculateTrendConfidence(history: PriceData[]): number {
     if (history.length < 3) return 0;
 
-    const prices = history.map(h => h.price);
+    const prices = history.map(h => h.pricePerUnit);
     
     // Calculate R-squared for linear regression
     const n = prices.length;
@@ -277,11 +277,11 @@ export class TrendAnalyzer {
     const monthlyPrices: { [key: number]: number[] } = {};
     
     history.forEach(data => {
-      const month = new Date(data.timestamp).getMonth();
+      const month = data.date.getMonth();
       if (!monthlyPrices[month]) {
         monthlyPrices[month] = [];
       }
-      monthlyPrices[month].push(data.price);
+      monthlyPrices[month].push(data.pricePerUnit);
     });
     
     // Calculate average prices by month
@@ -313,7 +313,7 @@ export class TrendAnalyzer {
    */
   private detectCyclicalPattern(history: PriceData[]): TrendPattern | null {
     // Simple cycle detection using moving averages
-    const prices = history.map(h => h.price);
+    const prices = history.map(h => h.pricePerUnit);
     const shortMA = this.calculateMovingAverage(prices, 5);
     const longMA = this.calculateMovingAverage(prices, 10);
     
@@ -373,7 +373,7 @@ export class TrendAnalyzer {
     
     for (const [key, history] of this.priceHistory.entries()) {
       const filteredHistory = history.filter(data => 
-        new Date(data.timestamp) > sevenDaysAgo
+        data.date > sevenDaysAgo
       );
       
       if (filteredHistory.length === 0) {

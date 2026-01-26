@@ -39,7 +39,7 @@ export class NotificationService {
 
     // Initialize email transporter
     if (config.email.enabled && config.email.user && config.email.password) {
-      this.emailTransporter = nodemailer.createTransporter({
+      this.emailTransporter = nodemailer.createTransport({
         host: config.email.host,
         port: config.email.port,
         secure: config.email.secure,
@@ -54,9 +54,9 @@ export class NotificationService {
   /**
    * Send alert through specified delivery methods
    */
-  async sendAlert(alert: PriceAlert): Promise<ApiResponse<void>> {
+  async sendAlert(alert: PriceAlert, priceUpdate: { currentPrice: number; previousPrice: number; location: string }): Promise<ApiResponse<void>> {
     try {
-      const template = this.generateNotificationTemplate(alert);
+      const template = this.generateNotificationTemplate(alert, priceUpdate);
       const results: Promise<any>[] = [];
 
       // Send through each delivery method
@@ -65,12 +65,6 @@ export class NotificationService {
           case 'sms':
             if (this.twilioClient) {
               results.push(this.sendSMS(alert.userId, template.sms));
-            }
-            break;
-          
-          case 'email':
-            if (this.emailTransporter) {
-              results.push(this.sendEmail(alert.userId, template.email));
             }
             break;
           
@@ -89,13 +83,16 @@ export class NotificationService {
 
       return {
         success: true,
-        message: 'Alert sent successfully'
+        timestamp: new Date()
       };
     } catch (error) {
       return {
         success: false,
-        error: 'Failed to send alert',
-        code: ERROR_CODES.NETWORK_TIMEOUT
+        error: {
+          code: ERROR_CODES.NETWORK_TIMEOUT,
+          message: 'Failed to send alert'
+        },
+        timestamp: new Date()
       };
     }
   }
@@ -181,28 +178,28 @@ export class NotificationService {
   /**
    * Generate notification template based on alert
    */
-  private generateNotificationTemplate(alert: PriceAlert): NotificationTemplate {
-    const priceChange = alert.currentPrice - alert.previousPrice;
-    const percentageChange = ((priceChange / alert.previousPrice) * 100).toFixed(1);
+  private generateNotificationTemplate(alert: PriceAlert, priceUpdate: { currentPrice: number; previousPrice: number; location: string }): NotificationTemplate {
+    const priceChange = priceUpdate.currentPrice - priceUpdate.previousPrice;
+    const percentageChange = ((priceChange / priceUpdate.previousPrice) * 100).toFixed(1);
     const changeDirection = priceChange > 0 ? 'increased' : 'decreased';
     
-    const smsMessage = `Price Alert: ${alert.commodity} in ${alert.location} has ${changeDirection} to ₹${alert.currentPrice} (${percentageChange}% change). Previous: ₹${alert.previousPrice}`;
+    const smsMessage = `Price Alert: ${alert.commodity} in ${priceUpdate.location} has ${changeDirection} to ₹${priceUpdate.currentPrice} (${percentageChange}% change). Previous: ₹${priceUpdate.previousPrice}`;
     
     const emailSubject = `Price Alert: ${alert.commodity} - ${changeDirection.toUpperCase()}`;
     const emailBody = `
       <h2>Price Alert Notification</h2>
       <p><strong>Commodity:</strong> ${alert.commodity}</p>
-      <p><strong>Location:</strong> ${alert.location}</p>
-      <p><strong>Current Price:</strong> ₹${alert.currentPrice}</p>
-      <p><strong>Previous Price:</strong> ₹${alert.previousPrice}</p>
+      <p><strong>Location:</strong> ${priceUpdate.location}</p>
+      <p><strong>Current Price:</strong> ₹${priceUpdate.currentPrice}</p>
+      <p><strong>Previous Price:</strong> ₹${priceUpdate.previousPrice}</p>
       <p><strong>Change:</strong> ${percentageChange}% ${changeDirection}</p>
-      <p><strong>Triggered At:</strong> ${alert.triggeredAt.toLocaleString()}</p>
+      <p><strong>Triggered At:</strong> ${alert.createdAt.toLocaleString()}</p>
       <hr>
       <p><small>This alert was triggered based on your price monitoring preferences.</small></p>
     `;
     
     const pushTitle = `${alert.commodity} Price ${changeDirection.charAt(0).toUpperCase() + changeDirection.slice(1)}`;
-    const pushBody = `₹${alert.currentPrice} in ${alert.location} (${percentageChange}% change)`;
+    const pushBody = `₹${priceUpdate.currentPrice} in ${priceUpdate.location} (${percentageChange}% change)`;
 
     return {
       sms: smsMessage,
@@ -285,14 +282,17 @@ export class NotificationService {
       return {
         success: true,
         data: results,
-        message: 'Notification services tested'
+        timestamp: new Date()
       };
     } catch (error) {
       return {
         success: false,
-        error: 'Failed to test notification services',
+        error: {
+          code: ERROR_CODES.NETWORK_TIMEOUT,
+          message: 'Failed to test notification services'
+        },
         data: results,
-        code: ERROR_CODES.NETWORK_TIMEOUT
+        timestamp: new Date()
       };
     }
   }
