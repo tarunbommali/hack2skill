@@ -1,110 +1,139 @@
 'use client';
 
 import { useState, useRef } from 'react';
-import { languageApi } from '@/lib/api';
 
 interface VoiceInputProps {
   onTranscript: (text: string) => void;
-  language?: string;
 }
 
-export default function VoiceInput({ onTranscript, language = 'hi' }: VoiceInputProps) {
+export default function VoiceInput({ onTranscript }: VoiceInputProps) {
   const [isRecording, setIsRecording] = useState(false);
-  const [error, setError] = useState('');
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
-  const chunksRef = useRef<Blob[]>([]);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const mediaRecorder = useRef<MediaRecorder | null>(null);
+  const audioChunks = useRef<Blob[]>([]);
 
   const startRecording = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mediaRecorder = new MediaRecorder(stream);
-      mediaRecorderRef.current = mediaRecorder;
-      chunksRef.current = [];
+      mediaRecorder.current = new MediaRecorder(stream);
+      audioChunks.current = [];
 
-      mediaRecorder.ondataavailable = (e) => {
+      mediaRecorder.current.ondataavailable = (e) => {
         if (e.data.size > 0) {
-          chunksRef.current.push(e.data);
+          audioChunks.current.push(e.data);
         }
       };
 
-      mediaRecorder.onstop = async () => {
-        const audioBlob = new Blob(chunksRef.current, { type: 'audio/webm' });
-        await sendAudioToServer(audioBlob);
-        stream.getTracks().forEach((track) => track.stop());
+      mediaRecorder.current.onstop = async () => {
+        const audioBlob = new Blob(audioChunks.current, { type: 'audio/wav' });
+        await handleUpload(audioBlob);
       };
 
-      mediaRecorder.start();
+      mediaRecorder.current.start();
       setIsRecording(true);
-      setError('');
-    } catch (err) {
-      setError('Microphone access denied');
-      console.error(err);
+    } catch (error) {
+      console.error('Error accessing microphone:', error);
+      alert('Could not access microphone');
     }
   };
 
   const stopRecording = () => {
-    if (mediaRecorderRef.current && isRecording) {
-      mediaRecorderRef.current.stop();
+    if (mediaRecorder.current && isRecording) {
+      mediaRecorder.current.stop();
       setIsRecording(false);
+      setIsProcessing(true);
+      // Stop all tracks to release microphone
+      mediaRecorder.current.stream.getTracks().forEach(track => track.stop());
     }
   };
 
-  const sendAudioToServer = async (audioBlob: Blob) => {
+  const handleUpload = async (audioBlob: Blob) => {
     try {
       const formData = new FormData();
-      formData.append('audio', audioBlob);
-      formData.append('language', language);
+      formData.append('audio', audioBlob, 'recording.wav');
+      // Pass language if needed, hardcoded for now or passed via props
+      formData.append('language', 'en-IN');
 
-      const response = await languageApi.post('/speech/speech-to-text', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
+      // 1. Upload and Start Job
+      const uploadRes = await fetch('http://localhost:3003/api/v1/speech-to-text/aws', {
+        method: 'POST',
+        body: formData,
       });
 
-      if (response.data.success && response.data.data.text) {
-        onTranscript(response.data.data.text);
+      if (!uploadRes.ok) {
+        throw new Error('Upload failed');
       }
-    } catch (err) {
-      setError('Failed to process audio');
-      console.error(err);
+
+      const { data } = await uploadRes.json();
+      const { jobId } = data;
+
+      // 2. Poll for Status
+      pollStatus(jobId);
+
+    } catch (error) {
+      console.error('Error uploading audio:', error);
+      setIsProcessing(false);
     }
+  };
+
+  const pollStatus = async (jobId: string) => {
+    const interval = setInterval(async () => {
+      try {
+        const res = await fetch(`http://localhost:3003/api/v1/speech-to-text/aws/${jobId}`);
+        const { data } = await res.json();
+
+        if (data.status === 'COMPLETED') {
+          clearInterval(interval);
+          setIsProcessing(false);
+          onTranscript(data.transcript);
+        } else if (data.status === 'FAILED') {
+          clearInterval(interval);
+          setIsProcessing(false);
+          alert('Transcription failed');
+        }
+        // If IN_PROGRESS, continue polling
+      } catch (error) {
+        clearInterval(interval);
+        console.error('Polling error:', error);
+        setIsProcessing(false);
+      }
+    }, 2000); // Poll every 2 seconds
   };
 
   return (
-    <div className="flex flex-col items-center space-y-2">
+    <div className="text-center p-6">
+      <div className="mb-4">
+        {isProcessing ? (
+          <div className="text-blue-600 font-semibold animate-pulse">
+            Processing Audio...
+          </div>
+        ) : isRecording ? (
+          <div className="text-red-500 font-semibold animate-pulse">
+            Recording... (Click stop to finish)
+          </div>
+        ) : (
+          <div className="text-gray-600">
+            Click microphone to start recording
+          </div>
+        )}
+      </div>
+
       <button
         onClick={isRecording ? stopRecording : startRecording}
-        className={`p-4 rounded-full ${
-          isRecording
-            ? 'bg-red-600 hover:bg-red-700 animate-pulse'
-            : 'bg-green-600 hover:bg-green-700'
-        } text-white transition-all`}
+        disabled={isProcessing}
+        className={`p-4 rounded-full transition-all duration-300 ${isRecording
+            ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg scale-110'
+            : 'bg-blue-500 hover:bg-blue-600 text-white shadow-md'
+          } ${isProcessing ? 'opacity-50 cursor-not-allowed' : ''}`}
       >
-        <svg
-          className="w-6 h-6"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-8 h-8">
           {isRecording ? (
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M5.25 7.5A2.25 2.25 0 017.5 5.25h9a2.25 2.25 0 012.25 2.25v9a2.25 2.25 0 01-2.25 2.25h-9a2.25 2.25 0 01-2.25-2.25v-9z" />
           ) : (
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth={2}
-              d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"
-            />
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z" />
           )}
         </svg>
       </button>
-      <span className="text-sm text-gray-600">
-        {isRecording ? 'रिकॉर्डिंग... / Recording...' : 'बोलने के लिए क्लिक करें / Click to speak'}
-      </span>
-      {error && <span className="text-sm text-red-600">{error}</span>}
     </div>
   );
 }

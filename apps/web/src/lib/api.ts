@@ -124,3 +124,33 @@ export const removeAuthToken = (): void => {
     localStorage.removeItem('refresh_token');
   }
 };
+
+/**
+ * API modules for different services
+ */
+export const userApi = {
+  sendOtp: (phone: string) => api.post('/api/users/send-otp', { phone }),
+  verifyOtp: (phone: string, otp: string) => api.post('/api/users/verify-otp', { phone, otp }),
+  register: (data: any) => api.post('/api/users/register', data),
+  getProfile: () => api.get('/api/users/profile'),
+  updateProfile: (data: any) => api.put('/api/users/profile', data),
+};
+
+export const alertApi = {
+  createAlert: (data: any) => api.post('/api/alerts', data),
+  getAlerts: () => api.get('/api/alerts'),
+  updateAlert: (id: string, data: any) => api.put(`/api/alerts/${id}`, data),
+  deleteAlert: (id: string) => api.delete(`/api/alerts/${id}`),
+};
+
+export const negotiationApi = {
+  getAdvice: (data: any) => api.post('/api/negotiation/advice', data),
+  startSession: (data: any) => api.post('/api/negotiation/session', data),
+};
+
+export const priceApi = {
+  search: (commodity: string, location: string) =>
+    api.get('/api/prices/search', { params: { commodity, location } }),
+  getHistory: (commodity: string, location: string, days: number = 30) =>
+    api.get('/api/prices/history', { params: { commodity, location, days } }),
+};

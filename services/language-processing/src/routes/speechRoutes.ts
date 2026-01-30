@@ -87,7 +87,7 @@ const handleUploadError = (error: any, req: Request, res: Response, next: Functi
       });
     }
   }
-  
+
   if (error.message.includes('Invalid file type')) {
     return res.status(400).json({
       success: false,
@@ -144,7 +144,7 @@ router.post('/recognize', upload.single('audio'), handleUploadError, async (req:
     };
 
     const result = await sttService.recognizeSpeech(req.file.path, options);
-    
+
     const statusCode = result.success ? 200 : 400;
     res.status(statusCode).json(result);
 
@@ -179,7 +179,7 @@ router.post('/detect-language', upload.single('audio'), handleUploadError, async
     }
 
     const result = await sttService.detectLanguage(req.file.path);
-    
+
     const statusCode = result.success ? 200 : 400;
     res.status(statusCode).json(result);
 
@@ -282,7 +282,7 @@ router.post('/synthesize', async (req: Request, res: Response) => {
     };
 
     const result = await ttsService.synthesizeSpeech(sanitizedText, options);
-    
+
     const statusCode = result.success ? 200 : 400;
     res.status(statusCode).json(result);
 
@@ -321,7 +321,7 @@ router.get('/voices/:language', async (req: Request, res: Response) => {
 
     const sanitizedLanguage = language.trim().toLowerCase();
     const supportedLanguages = ['hindi', 'telugu', 'tamil', 'marathi', 'gujarati', 'english'];
-    
+
     if (!supportedLanguages.includes(sanitizedLanguage)) {
       return res.status(400).json({
         success: false,
@@ -334,7 +334,7 @@ router.get('/voices/:language', async (req: Request, res: Response) => {
     }
 
     const result = await ttsService.getAvailableVoices(sanitizedLanguage);
-    
+
     const statusCode = result.success ? 200 : 400;
     res.status(statusCode).json(result);
 
@@ -421,5 +421,21 @@ router.get('/health', async (req: Request, res: Response) => {
     });
   }
 });
+
+import { transcriptionController } from '../controllers/transcriptionController';
+
+// ... existing code ...
+
+/**
+ * POST /speech-to-text/aws
+ * Upload audio for AWS Transcribe
+ */
+router.post('/speech-to-text/aws', upload.single('audio'), handleUploadError, transcriptionController.uploadAudio);
+
+/**
+ * GET /speech-to-text/aws/:jobId
+ * Get transcription status/result
+ */
+router.get('/speech-to-text/aws/:jobId', transcriptionController.getTranscriptionStatus);
 
 export default router;

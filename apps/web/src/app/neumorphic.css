@@ -1,0 +1,1090 @@
+/* Neumorphic Design System */
+
+:root {
+  /* Neumorphic Color Palette */
+  --neumo-bg: #e0e5ec;
+  --neumo-surface: #e0e5ec;
+  --neumo-light: #ffffff;
+  --neumo-dark: #a3b1c6;
+
+  /* Primary Colors */
+  --neumo-primary: #4ade80;
+  --neumo-primary-dark: #22c55e;
+  --neumo-accent: #10b981;
+
+  /* Text Colors */
+  --neumo-text-primary: #2d3748;
+  --neumo-text-secondary: #718096;
+  --neumo-text-muted: #a0aec0;
+
+  /* Shadows */
+  --neumo-shadow-light: -8px -8px 16px rgba(255, 255, 255, 0.8);
+  --neumo-shadow-dark: 8px 8px 16px rgba(163, 177, 198, 0.6);
+  --neumo-shadow-inset-light: inset -4px -4px 8px rgba(255, 255, 255, 0.5);
+  --neumo-shadow-inset-dark: inset 4px 4px 8px rgba(163, 177, 198, 0.4);
+
+  /* Hover Shadows */
+  --neumo-shadow-hover-light: -12px -12px 20px rgba(255, 255, 255, 0.9);
+  --neumo-shadow-hover-dark: 12px 12px 20px rgba(163, 177, 198, 0.7);
+
+  /* Pressed Shadows */
+  --neumo-shadow-pressed-light: inset -2px -2px 6px rgba(255, 255, 255, 0.6);
+  --neumo-shadow-pressed-dark: inset 2px 2px 6px rgba(163, 177, 198, 0.5);
+
+  /* Spacing */
+  --neumo-radius: 20px;
+  --neumo-radius-lg: 30px;
+  --neumo-radius-sm: 12px;
+}
+
+/* Neumorphic Background */
+.neumo-background {
+  background: linear-gradient(135deg, #e0e5ec 0%, #d4dae6 100%);
+  min-height: 100vh;
+  position: relative;
+  overflow: hidden;
+}
+
+.neumo-background::before {
+  content: '';
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  background: radial-gradient(circle, rgba(74, 222, 128, 0.1) 0%, transparent 70%);
+  border-radius: 50%;
+  top: -200px;
+  right: -200px;
+  animation: float 20s ease-in-out infinite;
+}
+
+.neumo-background::after {
+  content: '';
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+  border-radius: 50%;
+  bottom: -100px;
+  left: -100px;
+  animation: float 15s ease-in-out infinite reverse;
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  33% {
+    transform: translate(30px, -30px) rotate(120deg);
+  }
+
+  66% {
+    transform: translate(-20px, 20px) rotate(240deg);
+  }
+}
+
+/* Neumorphic Card */
+.neumo-card {
+  background: var(--neumo-surface);
+  border-radius: var(--neumo-radius-lg);
+  box-shadow: var(--neumo-shadow-light), var(--neumo-shadow-dark);
+  padding: 3rem;
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.neumo-card:hover {
+  box-shadow: var(--neumo-shadow-hover-light), var(--neumo-shadow-hover-dark);
+}
+
+/* Neumorphic Input (Inset/Debossed) */
+.neumo-input {
+  background: var(--neumo-surface);
+  border: none;
+  border-radius: var(--neumo-radius-sm);
+  box-shadow: var(--neumo-shadow-inset-light), var(--neumo-shadow-inset-dark);
+  color: var(--neumo-text-primary);
+  font-size: 1rem;
+  padding: 1rem 1.25rem;
+  width: 100%;
+  transition: all 0.3s ease;
+  outline: none;
+}
+
+.neumo-input::placeholder {
+  color: var(--neumo-text-muted);
+}
+
+.neumo-input:focus {
+  box-shadow:
+    var(--neumo-shadow-inset-light),
+    var(--neumo-shadow-inset-dark),
+    0 0 0 3px rgba(74, 222, 128, 0.2);
+}
+
+/* Neumorphic Button (Raised) */
+.neumo-button {
+  background: linear-gradient(145deg, #e8ecf1, #dce1e8);
+  border: none;
+  border-radius: var(--neumo-radius-sm);
+  box-shadow: var(--neumo-shadow-light), var(--neumo-shadow-dark);
+  color: var(--neumo-text-primary);
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 1rem 2rem;
+  position: relative;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+}
+
+.neumo-button::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  border-radius: 50%;
+  background: rgba(74, 222, 128, 0.2);
+  transform: translate(-50%, -50%);
+  transition: width 0.6s, height 0.6s;
+}
+
+.neumo-button:hover {
+  box-shadow: var(--neumo-shadow-hover-light), var(--neumo-shadow-hover-dark);
+  transform: translateY(-2px);
+}
+
+.neumo-button:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.neumo-button:active {
+  box-shadow: var(--neumo-shadow-pressed-light), var(--neumo-shadow-pressed-dark);
+  transform: translateY(0);
+}
+
+.neumo-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Primary Button Variant */
+.neumo-button-primary {
+  background: linear-gradient(145deg, var(--neumo-primary), var(--neumo-primary-dark));
+  color: white;
+  box-shadow:
+    -6px -6px 12px rgba(255, 255, 255, 0.4),
+    6px 6px 12px rgba(34, 197, 94, 0.4);
+}
+
+.neumo-button-primary:hover {
+  box-shadow:
+    -8px -8px 16px rgba(255, 255, 255, 0.5),
+    8px 8px 16px rgba(34, 197, 94, 0.5);
+}
+
+.neumo-button-primary:active {
+  box-shadow:
+    inset -2px -2px 6px rgba(255, 255, 255, 0.3),
+    inset 2px 2px 6px rgba(34, 197, 94, 0.3);
+}
+
+/* Neumorphic Icon Container */
+.neumo-icon {
+  background: var(--neumo-surface);
+  border-radius: 50%;
+  box-shadow: var(--neumo-shadow-light), var(--neumo-shadow-dark);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 1.5rem;
+  transition: all 0.3s ease;
+}
+
+.neumo-icon:hover {
+  box-shadow: var(--neumo-shadow-hover-light), var(--neumo-shadow-hover-dark);
+  transform: scale(1.05);
+}
+
+.neumo-icon svg {
+  width: 30px;
+  height: 30px;
+  color: var(--neumo-primary);
+}
+
+/* Neumorphic Link */
+.neumo-link {
+  color: var(--neumo-accent);
+  text-decoration: none;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.neumo-link::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: var(--neumo-accent);
+  transition: width 0.3s ease;
+}
+
+.neumo-link:hover::after {
+  width: 100%;
+}
+
+/* Loading Spinner */
+.neumo-spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid transparent;
+  border-top-color: var(--neumo-primary);
+  border-right-color: var(--neumo-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Error Container */
+.neumo-error {
+  background: var(--neumo-surface);
+  border-radius: var(--neumo-radius-sm);
+  box-shadow:
+    inset -2px -2px 4px rgba(255, 255, 255, 0.5),
+    inset 2px 2px 4px rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border-left: 4px solid #ef4444;
+}
+
+/* Input Group with Icon */
+.neumo-input-group {
+  position: relative;
+  margin-bottom: 1.5rem;
+}
+
+.neumo-input-group-icon {
+  position: absolute;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--neumo-text-muted);
+  width: 20px;
+  height: 20px;
+  z-index: 1;
+  transition: color 0.3s ease;
+}
+
+.neumo-input-group .neumo-input {
+  padding-left: 3rem;
+}
+
+.neumo-input-group .neumo-input:focus~.neumo-input-group-icon {
+  color: var(--neumo-primary);
+}
+
+/* Typography */
+.neumo-title {
+  color: var(--neumo-text-primary);
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  background: linear-gradient(135deg, var(--neumo-text-primary) 0%, var(--neumo-text-secondary) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.neumo-subtitle {
+  color: var(--neumo-text-secondary);
+  font-size: 0.95rem;
+  margin-bottom: 2rem;
+}
+
+/* Fade In Animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.neumo-fade-in {
+  animation: fadeIn 0.6s ease-out forwards;
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+  .neumo-card {
+    padding: 2rem 1.5rem;
+  }
+
+  .neumo-title {
+    font-size: 1.5rem;
+  }
+}
+
+/* ====== Extended Components ====== */
+
+/* Card Variants */
+.neumo-card-sm {
+  background: var(--neumo-surface);
+  border-radius: var(--neumo-radius);
+  box-shadow:
+    -4px -4px 8px rgba(255, 255, 255, 0.7),
+    4px 4px 8px rgba(163, 177, 198, 0.5);
+  padding: 1.5rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.neumo-card-md {
+  background: var(--neumo-surface);
+  border-radius: var(--neumo-radius-lg);
+  box-shadow:
+    -6px -6px 12px rgba(255, 255, 255, 0.8),
+    6px 6px 12px rgba(163, 177, 198, 0.6);
+  padding: 2rem;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.neumo-card-clickable {
+  cursor: pointer;
+}
+
+.neumo-card-clickable:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--neumo-shadow-hover-light), var(--neumo-shadow-hover-dark);
+}
+
+.neumo-card-clickable:active {
+  transform: translateY(-1px);
+}
+
+/* Navigation Bar */
+.neumo-nav {
+  background: var(--neumo-surface);
+  box-shadow:
+    0 4px 12px rgba(163, 177, 198, 0.3),
+    0 -2px 6px rgba(255, 255, 255, 0.5);
+  padding: 1rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  backdrop-filter: blur(10px);
+}
+
+.neumo-nav-item {
+  color: var(--neumo-text-secondary);
+  text-decoration: none;
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--neumo-radius-sm);
+  transition: all 0.3s ease;
+  position: relative;
+  font-weight: 500;
+}
+
+.neumo-nav-item:hover {
+  color: var(--neumo-primary);
+  background: var(--neumo-surface);
+  box-shadow:
+    -2px -2px 6px rgba(255, 255, 255, 0.6),
+    2px 2px 6px rgba(163, 177, 198, 0.4);
+}
+
+.neumo-nav-item-active {
+  color: var(--neumo-primary);
+  background: var(--neumo-surface);
+  box-shadow:
+    inset -2px -2px 4px rgba(255, 255, 255, 0.5),
+    inset 2px 2px 4px rgba(163, 177, 198, 0.3);
+}
+
+/* Hero Section */
+.neumo-hero {
+  padding: 4rem 2rem;
+  text-align: center;
+  position: relative;
+}
+
+.neumo-hero-title {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700;
+  margin-bottom: 1rem;
+  background: linear-gradient(135deg, #2d3748 0%, #4ade80 50%, #10b981 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: fadeIn 0.8s ease-out;
+}
+
+.neumo-hero-subtitle {
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  color: var(--neumo-text-secondary);
+  max-width: 600px;
+  margin: 0 auto 2rem;
+  animation: fadeIn 1s ease-out 0.2s backwards;
+}
+
+/* Voice Search Interface */
+.neumo-voice-container {
+  text-align: center;
+  padding: 2rem;
+}
+
+.neumo-voice-button {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--neumo-primary), var(--neumo-primary-dark));
+  box-shadow:
+    -10px -10px 20px rgba(255, 255, 255, 0.5),
+    10px 10px 20px rgba(34, 197, 94, 0.5);
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+}
+
+.neumo-voice-button svg {
+  width: 50px;
+  height: 50px;
+  color: white;
+  z-index: 2;
+}
+
+.neumo-voice-button:hover {
+  transform: scale(1.05);
+  box-shadow:
+    -12px -12px 24px rgba(255, 255, 255, 0.6),
+    12px 12px 24px rgba(34, 197, 94, 0.6);
+}
+
+.neumo-voice-button:active {
+  transform: scale(0.98);
+  box-shadow:
+    inset -4px -4px 8px rgba(255, 255, 255, 0.4),
+    inset 4px 4px 8px rgba(34, 197, 94, 0.4);
+}
+
+.neumo-voice-button.listening {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+.neumo-voice-button.listening::before {
+  content: '';
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: rgba(74, 222, 128, 0.4);
+  animation: ripple 1.5s ease-out infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    transform: scale(1);
+  }
+
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes ripple {
+  0% {
+    transform: scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Badge Component */
+.neumo-badge {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 50px;
+  background: var(--neumo-surface);
+  box-shadow:
+    -3px -3px 6px rgba(255, 255, 255, 0.7),
+    3px 3px 6px rgba(163, 177, 198, 0.5);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--neumo-text-primary);
+}
+
+.neumo-badge-success {
+  color: #10b981;
+  box-shadow:
+    -3px -3px 6px rgba(255, 255, 255, 0.7),
+    3px 3px 6px rgba(16, 185, 129, 0.3);
+}
+
+.neumo-badge-danger {
+  color: #ef4444;
+  box-shadow:
+    -3px -3px 6px rgba(255, 255, 255, 0.7),
+    3px 3px 6px rgba(239, 68, 68, 0.3);
+}
+
+/* Price Display */
+.neumo-price-display {
+  font-size: 3rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--neumo-primary) 0%, var(--neumo-accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin: 1rem 0;
+}
+
+/* Trend Indicator */
+.neumo-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--neumo-radius-sm);
+  background: var(--neumo-surface);
+  box-shadow:
+    inset -2px -2px 4px rgba(255, 255, 255, 0.5),
+    inset 2px 2px 4px rgba(163, 177, 198, 0.3);
+  font-weight: 600;
+}
+
+.neumo-trend-up {
+  color: #10b981;
+}
+
+.neumo-trend-down {
+  color: #ef4444;
+}
+
+.neumo-trend svg {
+  width: 20px;
+  height: 20px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+/* Search Suggestions */
+.neumo-suggestions {
+  background: var(--neumo-surface);
+  border-radius: var(--neumo-radius);
+  box-shadow:
+    -6px -6px 12px rgba(255, 255, 255, 0.8),
+    6px 6px 12px rgba(163, 177, 198, 0.6);
+  margin-top: 0.5rem;
+  overflow: hidden;
+}
+
+.neumo-suggestion-item {
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border-bottom: 1px solid rgba(163, 177, 198, 0.2);
+}
+
+.neumo-suggestion-item:last-child {
+  border-bottom: none;
+}
+
+.neumo-suggestion-item:hover {
+  background: rgba(74, 222, 128, 0.1);
+  padding-left: 1.5rem;
+}
+
+/* Chip Component */
+.neumo-chip {
+  display: inline-block;
+  padding: 0.5rem 1.25rem;
+  margin: 0.25rem;
+  border-radius: 50px;
+  background: var(--neumo-surface);
+  box-shadow:
+    -4px -4px 8px rgba(255, 255, 255, 0.7),
+    4px 4px 8px rgba(163, 177, 198, 0.5);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.neumo-chip:hover {
+  box-shadow:
+    -6px -6px 10px rgba(255, 255, 255, 0.8),
+    6px 6px 10px rgba(163, 177, 198, 0.6);
+  transform: translateY(-1px);
+}
+
+.neumo-chip-active {
+  background: linear-gradient(145deg, var(--neumo-primary), var(--neumo-primary-dark));
+  color: white;
+  box-shadow:
+    inset -2px -2px 4px rgba(255, 255, 255, 0.3),
+    inset 2px 2px 4px rgba(34, 197, 94, 0.3);
+}
+
+/* Divider */
+.neumo-divider {
+  height: 2px;
+  background: linear-gradient(90deg,
+      transparent,
+      rgba(163, 177, 198, 0.3) 50%,
+      transparent);
+  margin: 2rem 0;
+}
+
+/* Avatar */
+.neumo-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--neumo-surface);
+  box-shadow:
+    -4px -4px 8px rgba(255, 255, 255, 0.7),
+    4px 4px 8px rgba(163, 177, 198, 0.5);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  color: var(--neumo-text-primary);
+}
+
+/* Floating Action Button */
+.neumo-fab {
+  position: fixed;
+  bottom: 2rem;
+  right: 2rem;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, var(--neumo-primary), var(--neumo-primary-dark));
+  box-shadow:
+    -8px -8px 16px rgba(255, 255, 255, 0.5),
+    8px 8px 16px rgba(34, 197, 94, 0.5);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1000;
+}
+
+.neumo-fab svg {
+  width: 28px;
+  height: 28px;
+  color: white;
+}
+
+.neumo-fab:hover {
+  transform: translateY(-4px) scale(1.05);
+  box-shadow:
+    -10px -10px 20px rgba(255, 255, 255, 0.6),
+    10px 10px 20px rgba(34, 197, 94, 0.6);
+}
+
+.neumo-fab:active {
+  transform: translateY(-2px) scale(1);
+}
+
+/* Grid Layout */
+.neumo-grid {
+  display: grid;
+  gap: 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+}
+
+/* Additional Mobile Adjustments */
+@media (max-width: 768px) {
+  .neumo-hero {
+    padding: 3rem 1rem;
+  }
+
+  .neumo-voice-button {
+    width: 100px;
+    height: 100px;
+  }
+
+  .neumo-voice-button svg {
+    width: 40px;
+    height: 40px;
+  }
+
+  .neumo-price-display {
+    font-size: 2rem;
+  }
+
+  .neumo-fab {
+    bottom: 1rem;
+    right: 1rem;
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* ====== Breadcrumb Navigation ====== */
+
+.neumo-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: var(--neumo-surface);
+  border-radius: var(--neumo-radius);
+  box-shadow:
+    inset -2px -2px 4px rgba(255, 255, 255, 0.5),
+    inset 2px 2px 4px rgba(163, 177, 198, 0.3);
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* Firefox */
+}
+
+.neumo-breadcrumb::-webkit-scrollbar {
+  display: none;
+  /* Chrome, Safari */
+}
+
+.neumo-breadcrumb-list {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  flex-wrap: wrap;
+}
+
+.neumo-breadcrumb-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.3s ease;
+}
+
+.neumo-breadcrumb-link {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--neumo-accent);
+  text-decoration: none;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--neumo-radius-sm);
+  background: transparent;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 500;
+  position: relative;
+}
+
+.neumo-breadcrumb-link:hover {
+  background: var(--neumo-surface);
+  box-shadow:
+    -4px -4px 8px rgba(255, 255, 255, 0.7),
+    4px 4px 8px rgba(163, 177, 198, 0.5);
+  transform: translateY(-1px);
+  color: var(--neumo-primary);
+}
+
+.neumo-breadcrumb-link:active {
+  box-shadow:
+    inset -2px -2px 4px rgba(255, 255, 255, 0.5),
+    inset 2px 2px 4px rgba(163, 177, 198, 0.3);
+  transform: translateY(0);
+}
+
+.neumo-breadcrumb-icon {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+
+.neumo-breadcrumb-current {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--neumo-text-primary);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--neumo-radius-sm);
+  background: linear-gradient(145deg, rgba(74, 222, 128, 0.1), rgba(16, 185, 129, 0.1));
+  box-shadow:
+    inset -2px -2px 4px rgba(255, 255, 255, 0.5),
+    inset 2px 2px 4px rgba(74, 222, 128, 0.2);
+  font-weight: 600;
+  cursor: default;
+}
+
+.neumo-breadcrumb-separator {
+  color: var(--neumo-text-muted);
+  font-weight: 400;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  animation: breadcrumbSeparatorPulse 2s ease-in-out infinite;
+}
+
+@keyframes breadcrumbSeparatorPulse {
+
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+
+  50% {
+    opacity: 0.8;
+  }
+}
+
+.neumo-breadcrumb-separator svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* Bilingual breadcrumb support */
+.neumo-breadcrumb-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.neumo-breadcrumb-text-main {
+  font-size: 0.875rem;
+  line-height: 1;
+}
+
+.neumo-breadcrumb-text-secondary {
+  font-size: 0.75rem;
+  opacity: 0.7;
+  line-height: 1;
+}
+
+/* Home icon special styling */
+.neumo-breadcrumb-home {
+  padding: 0.5rem;
+}
+
+.neumo-breadcrumb-home:hover {
+  background: linear-gradient(145deg, rgba(74, 222, 128, 0.15), rgba(16, 185, 129, 0.15));
+}
+
+/* Mobile responsive */
+@media (max-width: 640px) {
+  .neumo-breadcrumb {
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    gap: 0.5rem;
+  }
+
+  .neumo-breadcrumb-list {
+    gap: 0.5rem;
+  }
+
+  .neumo-breadcrumb-link,
+  .neumo-breadcrumb-current {
+    padding: 0.375rem 0.625rem;
+  }
+
+  .neumo-breadcrumb-text-secondary {
+    display: none;
+    /* Hide secondary language on mobile */
+  }
+}
+
+/* ====== Language Switcher ====== */
+
+.neumo-language-switcher {
+  position: relative;
+  display: inline-block;
+}
+
+.neumo-language-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 1rem;
+  background: var(--neumo-surface);
+  border: none;
+  border-radius: var(--neumo-radius);
+  box-shadow:
+    -4px -4px 8px rgba(255, 255, 255, 0.7),
+    4px 4px 8px rgba(163, 177, 198, 0.5);
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  color: var(--neumo-text-primary);
+  font-weight: 500;
+  font-size: 0.875rem;
+}
+
+.neumo-language-button:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    -6px -6px 12px rgba(255, 255, 255, 0.8),
+    6px 6px 12px rgba(163, 177, 198, 0.6);
+}
+
+.neumo-language-button:active {
+  transform: translateY(0);
+  box-shadow:
+    inset -2px -2px 4px rgba(255, 255, 255, 0.5),
+    inset 2px 2px 4px rgba(163, 177, 198, 0.3);
+}
+
+.neumo-language-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--neumo-primary);
+  flex-shrink: 0;
+}
+
+.neumo-language-text {
+  white-space: nowrap;
+}
+
+.neumo-language-chevron {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.3s ease;
+  color: var(--neumo-text-muted);
+}
+
+.neumo-language-chevron.rotate {
+  transform: rotate(180deg);
+}
+
+.neumo-language-dropdown {
+  position: absolute;
+  top: calc(100% + 0.5rem);
+  right: 0;
+  min-width: 200px;
+  background: var(--neumo-surface);
+  border-radius: var(--neumo-radius);
+  box-shadow:
+    -8px -8px 16px rgba(255, 255, 255, 0.8),
+    8px 8px 16px rgba(163, 177, 198, 0.6);
+  padding: 0.5rem;
+  z-index: 1000;
+  animation: dropdownSlideIn 0.2s ease-out;
+}
+
+@keyframes dropdownSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.neumo-language-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: transparent;
+  border: none;
+  border-radius: var(--neumo-radius-sm);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: left;
+  color: var(--neumo-text-primary);
+}
+
+.neumo-language-option:hover {
+  background: linear-gradient(145deg, rgba(74, 222, 128, 0.1), rgba(16, 185, 129, 0.1));
+}
+
+.neumo-language-option.active {
+  background: linear-gradient(145deg, rgba(74, 222, 128, 0.15), rgba(16, 185, 129, 0.15));
+  box-shadow:
+    inset -2px -2px 4px rgba(255, 255, 255, 0.5),
+    inset 2px 2px 4px rgba(74, 222, 128, 0.2);
+}
+
+.neumo-language-option-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.neumo-language-option-native {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--neumo-text-primary);
+}
+
+.neumo-language-option-name {
+  font-size: 0.75rem;
+  color: var(--neumo-text-muted);
+}
+
+.neumo-language-check {
+  width: 18px;
+  height: 18px;
+  color: var(--neumo-primary);
+  flex-shrink: 0;
+}
+
+/* Mobile responsive */
+@media (max-width: 640px) {
+  .neumo-language-button {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  .neumo-language-text {
+    display: none;
+    /* Show only icon on mobile */
+  }
+
+  .neumo-language-dropdown {
+    right: auto;
+    left: 0;
+  }
+}

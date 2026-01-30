@@ -31,7 +31,16 @@ export class CacheClient {
     });
 
     this.client.on('error', (error) => {
-      console.error('[Cache] Redis error:', error);
+      // Suppress connection refused errors which are expected in offline mode
+      const msg = error.message || String(error);
+      if (msg.includes('ECONNREFUSED')) {
+        // Only log once or just set flag
+        if (this.isConnected) {
+          console.warn('[Cache] Redis connection lost - switching to offline mode');
+        }
+      } else {
+        console.error('[Cache] Redis error:', error);
+      }
       this.isConnected = false;
     });
 
@@ -101,7 +110,7 @@ export class CacheClient {
       if (!cached) return null;
 
       const data: OfflineData<PriceData[]> = JSON.parse(cached, this.dateReviver);
-      
+
       // Check if data is stale
       const now = new Date();
       data.isStale = now > data.expiresAt;
@@ -162,7 +171,7 @@ export class CacheClient {
       if (!cached) return null;
 
       const data: OfflineData<RegionalAnalysis> = JSON.parse(cached, this.dateReviver);
-      
+
       // Check if data is stale
       const now = new Date();
       data.isStale = now > data.expiresAt;
@@ -217,7 +226,7 @@ export class CacheClient {
       if (!cached) return null;
 
       const data: OfflineData<any> = JSON.parse(cached, this.dateReviver);
-      
+
       // Mark as stale if expired but still return it for offline use
       const now = new Date();
       data.isStale = now > data.expiresAt;
@@ -276,7 +285,7 @@ export class CacheClient {
     try {
       const info = await this.client.info('memory');
       const keyCount = await this.client.dbSize();
-      
+
       // Parse memory usage from info string
       const memoryMatch = info.match(/used_memory_human:([^\r\n]+)/);
       const memoryUsage = memoryMatch ? memoryMatch[1] : '0B';
