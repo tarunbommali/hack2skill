@@ -1,5 +1,6 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
+const withNextIntl = require('next-intl/plugin')();
+
+module.exports = withNextIntl({
   env: {
     API_GATEWAY_URL: process.env.API_GATEWAY_URL || 'http://localhost:3000',
     PRICE_SERVICE_URL: process.env.PRICE_SERVICE_URL || 'http://localhost:3001',
@@ -7,6 +8,4 @@ const nextConfig = {
     LANGUAGE_SERVICE_URL: process.env.LANGUAGE_SERVICE_URL || 'http://localhost:3003',
     NEGOTIATION_SERVICE_URL: process.env.NEGOTIATION_SERVICE_URL || 'http://localhost:3004',
   },
-}
-
-module.exports = nextConfig
+});

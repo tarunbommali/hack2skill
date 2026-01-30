@@ -23,12 +23,17 @@ function log(service, message, isError = false) {
 function startService(service) {
   return new Promise((resolve, reject) => {
     log(service, 'Starting...');
-    
+
+    // Windows-compatible spawn configuration
+    const isWindows = process.platform === 'win32';
+    const shell = isWindows ? 'powershell.exe' : true;
+
     const child = spawn('npm', ['start'], {
-      cwd: service.path,
+      cwd: path.resolve(__dirname, service.path),
       stdio: 'pipe',
-      shell: true,
-      env: { ...process.env, PORT: service.port }
+      shell: shell,
+      env: { ...process.env, PORT: service.port },
+      windowsHide: true
     });
 
     child.stdout.on('data', (data) => {
@@ -61,7 +66,7 @@ function startService(service) {
     });
 
     processes.push({ service, process: child });
-    
+
     // Give service time to start
     setTimeout(() => {
       log(service, `Should be running on port ${service.port}`);
@@ -72,7 +77,7 @@ function startService(service) {
 
 async function startAllServices() {
   console.log('🚀 Starting Multilingual Mandi AI Platform Services\n');
-  
+
   // Load environment variables
   try {
     require('dotenv').config();
@@ -106,19 +111,19 @@ async function startAllServices() {
   console.log('  • Language Processing: http://localhost:3003/');
   console.log('  • Negotiation Coach: http://localhost:3004/');
   console.log('  • Alert Service: http://localhost:3005/');
-  
+
   console.log('\n💡 Press Ctrl+C to stop all services');
 }
 
 // Graceful shutdown
 process.on('SIGINT', () => {
   console.log('\n🛑 Shutting down all services...');
-  
+
   processes.forEach(({ service, process }) => {
     log(service, 'Stopping...');
     process.kill('SIGTERM');
   });
-  
+
   setTimeout(() => {
     console.log('\n✅ All services stopped');
     process.exit(0);

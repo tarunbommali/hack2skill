@@ -5,9 +5,12 @@
 import fs from 'fs';
 import app from './app';
 import { config } from './config/index';
+import { connectDatabase } from './database/index';
 
 async function startServer() {
   try {
+    // Connect to Database
+    await connectDatabase();
     // Ensure temp directory exists
     if (!fs.existsSync(config.upload.tempDir)) {
       fs.mkdirSync(config.upload.tempDir, { recursive: true });
@@ -19,7 +22,7 @@ async function startServer() {
       console.log(`[Server] Language Processing Service running on port ${config.port}`);
       console.log(`[Server] Environment: ${config.nodeEnv}`);
       console.log(`[Server] Supported languages: hindi, telugu, tamil, marathi, gujarati, english`);
-      
+
       // Log service configuration
       const enabledServices = [];
       if (config.speechToText.azure.enabled) enabledServices.push('Azure STT');
@@ -28,14 +31,14 @@ async function startServer() {
       if (config.textToSpeech.azure.enabled) enabledServices.push('Azure TTS');
       if (config.textToSpeech.google.enabled) enabledServices.push('Google TTS');
       if (config.textToSpeech.mock.enabled) enabledServices.push('Mock TTS');
-      
+
       console.log(`[Server] Enabled services: ${enabledServices.join(', ')}`);
     });
 
     // Graceful shutdown
     const shutdown = async (signal: string) => {
       console.log(`[Server] Received ${signal}, shutting down gracefully`);
-      
+
       server.close(() => {
         try {
           // Clean up temp files
@@ -46,7 +49,7 @@ async function startServer() {
             }
             console.log('[Server] Cleaned up temporary files');
           }
-          
+
           console.log('[Server] Services shut down successfully');
           process.exit(0);
         } catch (error) {
